@@ -1,0 +1,710 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Grade Calculator</title>
+
+    <!-- ================= CSS ================= -->
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1d3557, #457b9d);
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1d3557;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        h3 {
+            color: #1d3557;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #457b9d;
+            padding-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #457b9d;
+        }
+
+        /* SUBJECT INPUT SECTION */
+
+        .subject-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 8px;
+            align-items: end;
+            margin-bottom: 12px;
+        }
+
+        .subject-row input {
+            min-width: 0;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 12px;
+            margin-top: 7px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .remove-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .add-btn {
+            background: #198754;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* CALCULATE BUTTON */
+
+        .calculate-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #1d3557;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            opacity: 0.85;
+        }
+
+        /* RESULT SECTION */
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #f0f8ff;
+            border-radius: 10px;
+            border-left: 5px solid #1d3557;
+        }
+
+        #result h2 {
+            text-align: center;
+            color: #1d3557;
+            margin-bottom: 15px;
+        }
+
+        #result p {
+            margin: 12px 0;
+            font-size: 16px;
+        }
+
+        /* TABLE */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #1d3557;
+            color: white;
+        }
+
+        /* GRADE AND COMMENT */
+
+        .grade {
+            text-align: center;
+            font-size: 35px;
+            font-weight: bold;
+            color: green;
+            margin: 15px 0;
+        }
+
+        .comment {
+            text-align: center;
+            font-size: 17px;
+            font-weight: bold;
+            color: #1d3557;
+            margin: 15px 0;
+        }
+
+        .status {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* RESET BUTTON */
+
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        /* MOBILE RESPONSIVENESS */
+
+        @media (max-width: 480px) {
+
+            .container {
+                padding: 20px;
+            }
+
+            .subject-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .remove-btn {
+                grid-column: 1 / -1;
+                margin-top: 0;
+            }
+
+            th, td {
+                padding: 7px;
+                font-size: 13px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Grade Calculator</h1>
+
+    <p class="description">
+        Enter student information, subjects and scores
+    </p>
+
+
+    <!-- STUDENT INFORMATION -->
+
+    <form id="gradeForm">
+
+        <h3>Student Information</h3>
+
+        <label for="name">Student Name:</label>
+        <input type="text" id="name"
+               placeholder="Enter student name" required>
+
+        <label for="studentId">Student ID:</label>
+        <input type="text" id="studentId"
+               placeholder="Enter student ID" required>
+
+        <label for="department">Department:</label>
+        <input type="text" id="department"
+               placeholder="Enter department" required>
+
+
+        <!-- SUBJECTS AND SCORES -->
+
+        <h3>Student Subjects and Scores</h3>
+
+        <div id="subjectsContainer">
+
+            <div class="subject-row">
+
+                <div>
+                    <label>Subject Name:</label>
+                    <input type="text" class="subject-name"
+                           placeholder="e.g. Mathematics" required>
+                </div>
+
+                <div>
+                    <label>Subject Score:</label>
+                    <input type="number" class="subject-score"
+                           placeholder="0 - 100"
+                           min="0" max="100" step="any" required>
+                </div>
+
+                <button type="button" class="remove-btn"
+                        onclick="removeSubject(this)" disabled>
+                    Remove
+                </button>
+
+            </div>
+
+        </div>
+
+        <button type="button" class="add-btn"
+                onclick="addSubject()">
+            + Add Another Subject
+        </button>
+
+
+        <!-- CALCULATE BUTTON -->
+
+        <button type="submit" class="calculate-btn">
+            Calculate Final Grade
+        </button>
+
+    </form>
+
+
+    <!-- STUDENT RESULTS -->
+
+    <div id="result">
+
+        <h2>Student Academic Result</h2>
+
+        <p id="studentInfo"></p>
+
+        <h3>Subject Results</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Subject Name</th>
+                    <th>Score</th>
+                </tr>
+            </thead>
+
+            <tbody id="subjectResults"></tbody>
+
+        </table>
+
+        <br>
+
+        <p id="total"></p>
+
+        <p id="average"></p>
+
+        <p><b>Final Grade:</b></p>
+
+        <div id="grade" class="grade"></div>
+
+        <div id="comment" class="comment"></div>
+
+        <p id="status" class="status"></p>
+
+        <button class="reset-btn" onclick="resetCalculator()">
+            Calculate Another Student
+        </button>
+
+    </div>
+
+
+    <footer>
+        Student Grade Calculator | Academic Project
+    </footer>
+
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+    // ADD SUBJECT FUNCTION
+
+    function addSubject() {
+
+        const container =
+            document.getElementById("subjectsContainer");
+
+        const row = document.createElement("div");
+
+        row.className = "subject-row";
+
+        row.innerHTML = `
+
+            <div>
+                <label>Subject Name:</label>
+                <input type="text" class="subject-name"
+                       placeholder="Enter subject name" required>
+            </div>
+
+            <div>
+                <label>Subject Score:</label>
+                <input type="number" class="subject-score"
+                       placeholder="0 - 100"
+                       min="0" max="100" step="any" required>
+            </div>
+
+            <button type="button" class="remove-btn"
+                    onclick="removeSubject(this)">
+                Remove
+            </button>
+
+        `;
+
+        container.appendChild(row);
+
+        updateRemoveButtons();
+
+    }
+
+
+    // REMOVE SUBJECT FUNCTION
+
+    function removeSubject(button) {
+
+        button.closest(".subject-row").remove();
+
+        updateRemoveButtons();
+
+    }
+
+
+    // UPDATE REMOVE BUTTONS
+
+    function updateRemoveButtons() {
+
+        const rows =
+            document.querySelectorAll(".subject-row");
+
+        rows.forEach(row => {
+
+            row.querySelector(".remove-btn").disabled =
+                rows.length === 1;
+
+        });
+
+    }
+
+
+    // CALCULATE STUDENT GRADE
+
+    document.getElementById("gradeForm")
+    .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+
+        // GET STUDENT INFORMATION
+
+        const name =
+            document.getElementById("name").value.trim();
+
+        const studentId =
+            document.getElementById("studentId").value.trim();
+
+        const department =
+            document.getElementById("department").value.trim();
+
+
+        // GET SUBJECT INFORMATION
+
+        const subjectRows =
+            document.querySelectorAll(".subject-row");
+
+        let subjects = [];
+
+
+        for (const row of subjectRows) {
+
+            const subjectName =
+                row.querySelector(".subject-name").value.trim();
+
+            const scoreInput =
+                row.querySelector(".subject-score").value;
+
+            const score = Number(scoreInput);
+
+
+            // VALIDATE SUBJECTS AND SCORES
+
+            if (
+                !subjectName ||
+                scoreInput.trim() === "" ||
+                !Number.isFinite(score) ||
+                score < 0 ||
+                score > 100
+            ) {
+
+                alert(
+                    "Please enter a valid subject name and score between 0 and 100."
+                );
+
+                return;
+
+            }
+
+
+            subjects.push({
+                name: subjectName,
+                score: score
+            });
+
+        }
+
+
+        // CALCULATE TOTAL SCORE
+
+        let total = subjects.reduce(
+            (sum, subject) => sum + subject.score, 0
+        );
+
+
+        // CALCULATE AVERAGE SCORE
+
+        let average = total / subjects.length;
+
+
+        // DETERMINE GRADE AND COMMENT
+
+        let grade;
+        let comment;
+
+        if (average >= 90) {
+
+            grade = "A";
+            comment = "Excellent! Outstanding performance!";
+
+        }
+
+        else if (average >= 80) {
+
+            grade = "B";
+            comment = "Very Good! Keep up the great work!";
+
+        }
+
+        else if (average >= 70) {
+
+            grade = "C";
+            comment = "Good! You can do even better.";
+
+        }
+
+        else if (average >= 60) {
+
+            grade = "D";
+            comment = "Needs Improvement. Try harder!";
+
+        }
+
+        else {
+
+            grade = "F";
+            comment = "Failed. Don't give up, keep practicing!";
+
+        }
+
+
+        // DETERMINE PASS OR FAIL
+
+        let status = average >= 60 ? "PASSED" : "FAILED";
+
+
+        // DISPLAY STUDENT INFORMATION
+
+        document.getElementById("studentInfo").innerHTML =
+
+            "<b>Student Name:</b> " + escapeHTML(name) +
+
+            "<br><b>Student ID:</b> " + escapeHTML(studentId) +
+
+            "<br><b>Department:</b> " + escapeHTML(department);
+
+
+        // DISPLAY SUBJECT RESULTS
+
+        const subjectResults =
+            document.getElementById("subjectResults");
+
+        subjectResults.innerHTML = "";
+
+
+        subjects.forEach(subject => {
+
+            const row = document.createElement("tr");
+
+            const nameCell = document.createElement("td");
+
+            nameCell.textContent = subject.name;
+
+            const scoreCell = document.createElement("td");
+
+            scoreCell.textContent = subject.score.toFixed(2);
+
+            row.appendChild(nameCell);
+
+            row.appendChild(scoreCell);
+
+            subjectResults.appendChild(row);
+
+        });
+
+
+        // DISPLAY TOTAL SCORE
+
+        document.getElementById("total").textContent =
+            "Total Score: " + total.toFixed(2);
+
+
+        // DISPLAY AVERAGE SCORE
+
+        document.getElementById("average").textContent =
+            "Average Score: " + average.toFixed(2) + "%";
+
+
+        // DISPLAY FINAL GRADE
+
+        document.getElementById("grade").textContent = grade;
+
+
+        // DISPLAY PERFORMANCE COMMENT
+
+        document.getElementById("comment").textContent =
+            comment;
+
+
+        // DISPLAY PASS OR FAIL
+
+        document.getElementById("status").textContent =
+            status;
+
+        document.getElementById("status").style.color =
+            average >= 60 ? "green" : "red";
+
+
+        // SHOW RESULTS
+
+        document.getElementById("result").style.display =
+            "block";
+
+    });
+
+
+    // SAFELY DISPLAY STUDENT INFORMATION
+
+    function escapeHTML(value) {
+
+        return value.replace(/[&<>"']/g, function(char) {
+
+            return {
+
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+
+            }[char];
+
+        });
+
+    }
+
+
+    // RESET CALCULATOR
+
+    function resetCalculator() {
+
+        document.getElementById("gradeForm").reset();
+
+        document.getElementById("subjectsContainer").innerHTML = `
+
+            <div class="subject-row">
+
+                <div>
+                    <label>Subject Name:</label>
+                    <input type="text" class="subject-name"
+                           placeholder="e.g. Mathematics" required>
+                </div>
+
+                <div>
+                    <label>Subject Score:</label>
+                    <input type="number" class="subject-score"
+                           placeholder="0 - 100"
+                           min="0" max="100" step="any" required>
+                </div>
+
+                <button type="button" class="remove-btn"
+                        onclick="removeSubject(this)" disabled>
+                    Remove
+                </button>
+
+            </div>
+
+        `;
+
+        document.getElementById("result").style.display =
+            "none";
+
+    }
+
+</script>
+
+</body>
+</html>
